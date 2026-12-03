@@ -1,0 +1,26 @@
+name: dive-marketplace
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: ${DIVEMARKETPLACE_CONNECTION_STRING:?Provide a TLS-valid least-privilege SQL Server connection string}
+      AllowedHosts: ${DIVEMARKETPLACE_ALLOWED_HOSTS:?Provide the public host name}
+      DataProtection__KeysPath: /app/keys
+      ForwardedHeaders__Enabled: ${DIVEMARKETPLACE_FORWARDED_HEADERS_ENABLED:-false}
+      ForwardedHeaders__KnownProxies__0: ${DIVEMARKETPLACE_KNOWN_PROXY:-}
+    ports:
+      - "127.0.0.1:${DIVEMARKETPLACE_HTTP_PORT:-8080}:8080"
+    volumes:
+      - data-protection-keys:/app/keys
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    read_only: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  data-protection-keys:
